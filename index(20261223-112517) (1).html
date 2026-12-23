@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Day 21 | Group Chat Traitors</title>
+<style>
+:root{--bg:#180d32;--panel:#251744;--line:#594381;--ink:#fcf8ff;--muted:#baafd5;--gold:#f9ed72;--red:#ff7198;--green:#b5f56c;--violet:#9776ff;--cyan:#61e8f5;--shadow:5px 6px 0 #100a22}
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 92% 0,#642d88 0,transparent 32%),radial-gradient(ellipse at 0 40%,#253d7e 0,transparent 40%),#180d32}body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#c4a5ff35 1px,transparent 1px);background-size:19px 19px;mask-image:linear-gradient(#000,transparent 90%)}button,select{font:inherit}button{cursor:pointer;color:inherit;background:#3b2964;border:1.5px solid #7755ba;border-radius:9px;padding:11px 14px;font-weight:750;transition:transform .15s,background .15s,box-shadow .15s;box-shadow:0 3px 0 #100a22}button:hover:not(:disabled){background:#6946ad;border-color:#b6a2fb;transform:translateY(-2px);box-shadow:0 5px 0 #100a22}button:active:not(:disabled){transform:translateY(2px);box-shadow:none}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--gold);color:#201335;border:2px solid #201335;box-shadow:4px 4px 0 #0c0719;font-weight:950;padding:12px 19px}.primary:hover:not(:disabled){background:#fff9ad;color:#201335;border-color:#201335;box-shadow:5px 6px 0 #0c0719}button:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}h1,h2,h3,p{margin:0}.shell{max-width:1540px;margin:auto;padding:25px 28px 42px}header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}.kicker{color:var(--cyan);text-transform:uppercase;font-size:10px;letter-spacing:.18em;font-weight:900}header .kicker{display:inline-block;color:#281943;background:#c5f88a;border:1px solid #0b0616;padding:5px 10px;transform:rotate(-1deg);box-shadow:3px 3px 0 #0b0616}h1{font-size:clamp(39px,6vw,91px);font-weight:1000;line-height:.88;letter-spacing:-.075em;margin:15px 0 12px;text-transform:uppercase}h1 span{display:inline-block;color:var(--gold);text-shadow:3px 4px 0 #e04d95,6px 7px 0 #11091f}header p{font-size:14px;font-weight:650}h2{font-size:clamp(25px,3vw,38px);font-weight:900;line-height:1.08;letter-spacing:-.045em}small,.muted{color:var(--muted)}.top{display:flex;gap:8px;padding-top:4px}.top button{font-size:12px;border-color:#af88ed;background:#392451}.hero{position:relative;overflow:hidden;border:2px solid #130b25;border-radius:20px;background:linear-gradient(115deg,#7343e3 0%,#482caa 48%,#df4c9d 100%);padding:24px 190px 24px 25px;min-height:147px;margin-bottom:20px;isolation:isolate;box-shadow:var(--shadow)}.hero:before{content:"";position:absolute;z-index:-1;inset:-90% -5% -100% 49%;background:repeating-conic-gradient(from 5deg,#ffffff17 0deg 12deg,transparent 12deg 26deg);animation:spin 80s linear infinite}.hero .kicker{color:#e0faff}.hero h2{margin:4px 0 8px;color:white;text-shadow:2px 3px 0 #311a81}.hero p{color:#f5eaff;max-width:660px;font-size:14px;font-weight:550}.crest{position:absolute;right:32px;top:50%;transform:translateY(-50%) rotate(8deg);font-size:61px;display:grid;place-items:center;width:115px;height:115px;background:#f9ed72;border:3px solid #211036;border-radius:36% 48% 41% 47%;box-shadow:6px 6px 0 #211036;animation:bob 4s ease-in-out infinite}.crest:after{content:"SIMBA";position:absolute;bottom:-10px;padding:3px 12px;background:#b7f970;border:2px solid #211036;color:#211036;font-size:11px;font-weight:1000;letter-spacing:.13em;border-radius:5px;transform:rotate(-8deg)}.candle{display:none}@keyframes spin{to{transform:rotate(360deg)}}@keyframes bob{50%{transform:translateY(calc(-50% - 5px)) rotate(3deg)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:23px}.stat{position:relative;overflow:hidden;color:#211435;background:#a78bfa;border:2px solid #160c29;border-radius:12px;padding:13px 18px;min-height:93px;box-shadow:var(--shadow)}.stat:after{content:attr(data-icon);position:absolute;right:13px;bottom:-4px;font-size:56px;line-height:1;opacity:.18;font-weight:1000;transform:rotate(-10deg)}.stat:nth-child(2){background:var(--cyan)}.stat:nth-child(3){background:#ff82b7}.stat:nth-child(4){background:var(--green)}.stat b{position:relative;z-index:1;display:block;font-size:clamp(24px,3vw,42px);line-height:1.1;letter-spacing:-.06em;font-weight:1000}.stat span{font-size:11px;position:relative;z-index:1;text-transform:uppercase;letter-spacing:.1em;font-weight:850}
+.grid{display:grid;grid-template-columns:minmax(210px,.78fr) minmax(0,2.15fr) minmax(230px,1fr);grid-template-areas:"roster game feed";gap:17px;align-items:start}.panel{border:2px solid #120b24;border-radius:15px;background:#271947;overflow:hidden;box-shadow:var(--shadow)}.game{grid-area:game;background:#302154}.activity{grid-area:feed}.roster{grid-area:roster}.head{padding:13px 15px;border-bottom:2px solid #120b24;background:#392761;display:flex;align-items:center;justify-content:space-between;gap:8px}.head h3{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}.head small{font-size:10px;white-space:nowrap}.game .head{background:#ad91ff;color:#1f1238}.game .head small{color:#382451;font-weight:800}.activity .head{background:#55dbe8;color:#12233c}.activity .head small{color:#18334c;font-weight:800}.roster .head{background:#f68cb6;color:#331332}.roster .head small{color:#4b2244;font-weight:800}
+.main{padding:22px;min-height:420px}.main h2{margin:10px 0 10px}.main h3{margin-top:14px;font-size:15px}.main p{color:#eee7ff;line-height:1.65}.main>button.primary{margin-top:13px}.phase{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 18px}.phase span{flex:1;text-align:center;background:#21153f;border-bottom:3px solid #6951a5;border-radius:5px;padding:7px 4px;color:#c1b2e4;font-size:9px;text-transform:uppercase;letter-spacing:.055em;font-weight:800}.phase .now{color:#1b1233;background:var(--gold);border-color:#f1915d;box-shadow:0 2px 10px #f9ed7240}.quote{margin:16px 0 17px;background:#492d72;border:1px solid #a782f7;border-left:5px solid #ff82b7;padding:12px 15px;border-radius:0 9px 9px 0;color:#fff1fa;font-size:16px;font-weight:750}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.choices button{text-align:left;min-height:57px;border-color:#9472d8;background:#412f6f}.choices button:hover:not(:disabled){background:#7652bc}.choice-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:8px;margin:12px 0}.choice-list button{font-size:13px;padding:10px 8px;overflow:hidden;text-overflow:ellipsis}.selected{background:var(--cyan)!important;border-color:#132842!important;color:#16243c!important;box-shadow:3px 3px 0 #0c0719!important}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1}#accuse{background:#b33c72;border-color:#fd8eba}#defend{background:#236e65;border-color:#6af3c1}.notice{border:1px solid #9b7bdd;background:#3a285c;border-radius:8px;padding:12px;margin:12px 0;color:#f4e9ff;font-size:13px}.notice.bad{background:#6f2450;border-color:#ff88b6;color:#ffe4ef}.notice.good{background:#244f3e;border-color:#a3e47d;color:#d7ffbc}
+.feed{height:510px;overflow:auto;padding:10px;scrollbar-color:#8261b0 #251744}.entry{display:flex;gap:9px;padding:12px 8px;border-bottom:1px solid #503a76;animation:appear .25s}.entry:first-child{border:1px solid #9b7ad6;background:#3d2a63;border-radius:10px}.entry .mark{display:grid;place-items:center;width:25px;height:25px;background:#a68cff;border-radius:6px;flex:none;color:#221537;font-size:14px;font-weight:1000}.entry p{font-size:12px;color:#f2e9ff;line-height:1.55}.entry small{font-size:10px;text-transform:uppercase;letter-spacing:.07em}.entry.out .mark{background:#ff82ad}.entry.out p{color:#ffb7cf}.entry.clue .mark{background:#65e8f4}.entry.clue p{color:#d2faff}.entry.good .mark{background:#aff47c}.entry.good p{color:#d7ffbc}.entry:last-child{border-bottom:0}
+.cast{display:grid;gap:6px;padding:10px}.person{--avatar:#a98dfb;border:1px solid #514078;background:#2d2050;border-radius:8px;display:flex;align-items:center;gap:9px;padding:8px;min-width:0}.person:nth-child(4n+1){--avatar:#83dcff}.person:nth-child(4n+2){--avatar:#c4f383}.person:nth-child(4n+3){--avatar:#f7a1d5}.person:nth-child(4n+4){--avatar:#f9e478}.person.you{border:2px solid var(--green);background:#3a4a40}.person.out{opacity:.65;border-color:#985577;background:#39213c}.person.out b{text-decoration:line-through}.person .avatar{display:grid;place-items:center;width:33px;height:33px;border:1px solid #1a102d;background:var(--avatar);border-radius:8px 12px 8px 12px;font-size:11px;color:#231537;flex:none;font-weight:1000;box-shadow:2px 2px 0 #120b24}.person.out .avatar{background:#c46a91}.person b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.person small{font-size:10px;color:#c6bddb;display:block}.person.out small{color:#ffb4ca}.person .info{min-width:0;flex:1}.progress{height:4px;background:#1a112e;border-radius:9px;overflow:hidden;margin-top:5px}.progress i{height:100%;display:block;background:linear-gradient(90deg,#7adcf1,#e68cf4,#ff8eaa)}.clue{border:2px dashed #54bdcf;background:#233e58;padding:14px;border-radius:10px;margin:12px 0;color:#d9fbff;font-size:14px}.clue strong{display:block;color:#77edf5;margin-bottom:5px;text-transform:uppercase;letter-spacing:.1em;font-size:11px}.statement{padding:12px 14px;background:#453071;border-left:4px solid #c3a3ff;border-radius:0 8px 8px 0;margin:10px 0;font-size:14px;color:#f1e9ff}.statement b{color:#eec6ff}.tally{display:grid;gap:8px;margin:14px 0}.tally-row{display:grid;grid-template-columns:95px 1fr 24px;gap:8px;align-items:center;font-size:12px}.bar{height:12px;background:#1d1238;border-radius:5px;overflow:hidden}.bar i{height:100%;background:linear-gradient(90deg,#a086ff,#ff85bf);display:block;animation:grow .65s ease both}@keyframes grow{from{width:0}}.votes{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;font-size:12px;margin-top:10px;color:#ece2ff}.vote{border-bottom:1px solid #573b7e;padding:5px}
+.reveal{position:relative;overflow:hidden;border:2px solid #ff85b3;border-radius:13px;background:radial-gradient(ellipse at 50% 0,#a03884,#45235e 70%);padding:23px 16px;margin:13px 0;text-align:center;box-shadow:4px 5px 0 #180d32;animation:appear .5s}.reveal:before,.reveal:after{content:"✦";position:absolute;color:#f9b0e466;font-size:44px;top:8px;left:12px;transform:rotate(-14deg)}.reveal:after{left:auto;right:12px;top:auto;bottom:7px}.reveal h2{font-size:clamp(30px,5vw,48px);color:#fff5ed;margin:10px 0;font-weight:1000}.reveal .role{font-size:clamp(23px,3.5vw,40px);line-height:1.1;color:#ffb6e3;text-transform:uppercase;letter-spacing:.035em;font-weight:1000;text-shadow:2px 3px 0 #2c1548}.reveal.faithful{border-color:#b2ef78;background:radial-gradient(ellipse at 50% 0,#477c6d,#2b4851 60%,#20324c)}.reveal.faithful .role{color:#d3ff95}.reveal.faithful:before,.reveal.faithful:after{color:#bbff8b75}.reveal p{font-size:13px;position:relative}.footer{text-align:center;margin-top:26px;color:#b6a4d2;font-size:11px}.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}.snow i{position:absolute;top:-10px;border-radius:50%;background:#e5d8ff;opacity:.5;animation:snow linear infinite}@keyframes snow{to{transform:translate(60px,105vh)}}@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.smallline{font-size:12px;color:var(--muted);margin:8px 0}.mission-code{font:900 clamp(17px,2.4vw,28px)/1.3 system-ui,sans-serif;text-align:center;letter-spacing:.035em;padding:20px 12px;background:#e9d8ff;color:#341e62;border:2px solid #120b24;border-radius:9px;margin:15px 0;box-shadow:4px 4px 0 #130a25;overflow-wrap:anywhere}details summary{cursor:pointer;color:var(--cyan);font-weight:750}body[data-stage="night"] .hero,body[data-stage="night-result"] .hero{background:linear-gradient(110deg,#33236d,#1c2865 55%,#a63570)}body[data-stage="banish-result"] .hero{background:linear-gradient(110deg,#b12c74,#7d327e 70%,#ea744e)}body[data-stage="ended"] .hero{background:linear-gradient(110deg,#336d9c,#805ad5,#e052a2)}
+@media(max-width:1100px){.grid{grid-template-columns: minmax(0,1fr) minmax(220px,.55fr);grid-template-areas:"game roster" "feed roster"}.feed{height:300px}.shell{padding:20px 18px}.cast{gap:7px}}
+@media(max-width:650px){.shell{padding:14px 12px 28px}header{gap:8px;margin-bottom:17px}.top{flex-direction:column}.top button{padding:7px 9px;font-size:10px;white-space:nowrap}h1{font-size:clamp(37px,9.6vw,61px);line-height:.93}header p{font-size:12px}header .kicker{font-size:8px;letter-spacing:.1em}.hero{padding:18px 89px 18px 15px;border-radius:15px;min-height:140px}.crest{right:14px;width:66px;height:66px;font-size:36px;box-shadow:3px 3px 0 #211036}.crest:after{font-size:8px;padding:2px 6px}.hero p{font-size:12px}.hero h2{font-size:26px}.stats{gap:6px;margin-bottom:15px}.stat{padding:9px 7px;min-height:67px;box-shadow:2px 3px 0 #100a22}.stat b{font-size:23px}.stat span{font-size:8px;letter-spacing:.025em}.stat:after{font-size:34px;right:3px}.grid{grid-template-columns:1fr;grid-template-areas:"game" "roster" "feed";gap:14px}.main{padding:16px;min-height:310px}.cast{grid-template-columns:repeat(2,minmax(0,1fr))}.person .avatar{width:28px;height:28px}.feed{height:245px}.head{padding:11px}.choice-list{grid-template-columns:repeat(3,minmax(0,1fr))}.choices button{font-size:13px}.phase span{font-size:8px;padding:6px 2px}.tally-row{grid-template-columns:80px 1fr 20px}.reveal h2{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.snow{display:none}}
+</style></head><body><div class="snow" id="snow"></div><main class="shell">
+<header><div><div class="kicker">Mackenzie's advent calendar · Day 21</div><h1>Group Chat <span>Traitors</span></h1><p class="muted">13 friends. 3 secret traitors. Trust nobody.</p></div><div class="top"><button id="sound">🔇 Sound</button><button id="restart">Restart</button></div></header>
+<section class="hero"><div class="crest">🐩</div><i class="candle" style="right:2%"></i><i class="candle" style="right:8%"></i><i class="candle" style="right:17%"></i><div class="kicker" id="heroPhase">The winter lodge</div><h2 id="heroTitle">Simba has a secret.</h2><p id="heroText">Some members of the GC are secretly working against the others. Play as a faithful, uncover their lies, and vote them out before they take the prize.</p></section>
+<div class="stats"><div class="stat" data-icon="✦"><b id="day">1</b><span>Day</span></div><div class="stat" data-icon="●"><b id="remaining">13</b><span>In the game</span></div><div class="stat" data-icon="?"><b id="traitors">3</b><span>Traitors left</span></div><div class="stat" data-icon="£"><b id="pot">£0</b><span>Prize pot</span></div></div>
+<div class="grid"><section class="panel game"><div class="head"><h3 id="panelTitle">Your role</h3><small id="status">Not started</small></div><div class="main" id="main"></div></section><aside class="panel activity"><div class="head"><h3>GC activity</h3><small id="logCount">0 events</small></div><div class="feed" id="feed"></div></aside>
+<section class="panel roster"><div class="head"><h3>Contestants</h3><small id="castCount">13 remaining</small></div><div class="cast" id="cast"></div></section></div><p class="footer">Day 21 · A fictional GC mystery.</p></main>
+<script>
+const $=id=>document.getElementById(id);
+const names=['Stephan','Mackenzie','Yuppiman','Beanz','Hanyle','Mouse','John','Pleasant','Alissa','Kiny','Saber','Neverdark','Blankie'];
+const hidden=new Set(['Stephan','Beanz','Kiny']);
+const rooms=['library','kitchen','gallery','lounge','study','games room'];
+const missions=[
+  {
+    "title": "Simba is terrified",
+    "text": "Okay why are people in Wales walking around at Christmas with the skull of WHAT animal?",
+    "code": "WELSH CHRISTMAS",
+    "options": [
+      "A sheep",
+      "A horse",
+      "A deer",
+      "A cow"
+    ],
+    "correct": 1,
+    "source": "https://museum.wales/blog/?cat=3072"
+  },
+  {
+    "title": "Christmas but make it strange",
+    "text": "In Oaxaca, Mexico, people make elaborate Christmas sculptures out of what vegetable?",
+    "code": "FESTIVE FOOD",
+    "options": [
+      "Potatoes",
+      "Beetroot",
+      "Carrots",
+      "Radishes"
+    ],
+    "correct": 3,
+    "source": "https://visitmexico.com/en/actividad/832"
+  },
+  {
+    "title": "Someone is in the kitchen",
+    "text": "One of Iceland’s Christmas Yule Lads is called Þvörusleikir. What is this absolute menace known for doing?",
+    "code": "ICELANDIC FOLKLORE",
+    "options": [
+      "Licking wooden spoons",
+      "Stealing shoes",
+      "Eating wrapping paper",
+      "Hiding candles"
+    ],
+    "correct": 0,
+    "source": "https://visitreykjavik.is/thirteen-footsteps-snow-story-icelands-yule-lads"
+  },
+  {
+    "title": "A Christmas Carol deep cut",
+    "text": "What is the name of Scrooge’s little sister in the original A Christmas Carol?",
+    "code": "DICKENS",
+    "options": [
+      "Belle",
+      "Rose",
+      "Fan",
+      "Martha"
+    ],
+    "correct": 2,
+    "source": "https://www.cedmagic.com/featured/christmas-carol/1984-xmas-fan.html"
+  },
+  {
+    "title": "Lucy has expensive taste",
+    "text": "In A Charlie Brown Christmas, what does Lucy actually want for Christmas?",
+    "code": "CHRISTMAS TV",
+    "options": [
+      "A grand piano",
+      "A pony",
+      "A diamond necklace",
+      "Real estate"
+    ],
+    "correct": 3,
+    "source": "https://www.concordtheatricals.com/p/65738/a-charlie-brown-christmas"
+  },
+  {
+    "title": "A slightly confused Christmas song",
+    "text": "The melody of Good King Wenceslas was borrowed from a much older song about which season?",
+    "code": "CHRISTMAS MUSIC",
+    "options": [
+      "Autumn",
+      "Spring",
+      "Summer",
+      "Winter"
+    ],
+    "correct": 1,
+    "source": "https://www.hymnologyarchive.com/good-king-wenceslas"
+  },
+  {
+    "title": "Before the bang",
+    "text": "The inventor of the Christmas cracker was inspired by what French sweet?",
+    "code": "CHRISTMAS HISTORY",
+    "options": [
+      "A sugared almond wrapped in paper",
+      "A chocolate truffle",
+      "A caramelised apple",
+      "A marshmallow"
+    ],
+    "correct": 0,
+    "source": "https://www.vam.ac.uk/articles/the-christmas-cracker"
+  },
+  {
+    "title": "Hanyle what are we eating",
+    "text": "In Provence, the traditional Christmas desserts include four treats called the Four Beggars. Which is NOT one of those four?",
+    "code": "FRENCH CHRISTMAS",
+    "options": [
+      "Dried figs",
+      "Raisins",
+      "Marshmallows",
+      "Almonds"
+    ],
+    "correct": 2,
+    "source": "https://provence-alpes-cotedazur.com/en/get-inspired/destination-provence-alpes-cote-dazur/christmas-traditions-celebrations/"
+  },
+  {
+    "title": "Christmas post",
+    "text": "Canada released a stamp marked Xmas 1898. What was the main image on the stamp?",
+    "code": "CHRISTMAS HISTORY",
+    "options": [
+      "Santa on a sleigh",
+      "A Christmas tree",
+      "A snow-covered castle",
+      "A world map"
+    ],
+    "correct": 3,
+    "source": "https://stamps.org/news/c/start-collecting/cat/collecting-resources/post/the-first-christmas-stamps"
+  },
+  {
+    "title": "Christmas Eve somewhere else",
+    "text": "In which Ecuadorian city does the Christmas Eve procession called Pase del Niño Viajero take place?",
+    "code": "CHRISTMAS ABROAD",
+    "options": [
+      "Cuenca",
+      "Guayaquil",
+      "Quito",
+      "Loja"
+    ],
+    "correct": 0,
+    "source": "https://www.patrimoniocultural.gob.ec/pase-del-nino-viajero/"
+  },
+  {
+    "title": "That is a LOT of lights",
+    "text": "Which city in the Philippines hosts the Christmas Giant Lantern Festival, also known as Ligligan Parul?",
+    "code": "CHRISTMAS LIGHTS",
+    "options": [
+      "Cebu City",
+      "San Fernando",
+      "Davao City",
+      "Manila"
+    ],
+    "correct": 1,
+    "source": "https://www.bsp.gov.ph/SitePages/CoinsAndNotes/FestivalsCoins.aspx"
+  }
+];
+let state,selected=null,sound=false,ctx=null;
+const pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const alive=()=>state.people.filter(p=>p.status==='playing'),by=n=>state.people.find(p=>p.name===n),traitors=()=>alive().filter(p=>p.role==='Traitor'),faithful=()=>alive().filter(p=>p.role==='Faithful'),player=()=>by('Mackenzie').status==='playing';
+const initials=n=>n.slice(0,2).toUpperCase();
+function beep(type='click'){if(!sound)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();const now=ctx.currentTime,notes=type==='out'?[220,164,110]:type==='good'?[440,554,659]:[350];notes.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.0001,now+i*.14);g.gain.exponentialRampToValueAtTime(.08,now+i*.14+.02);g.gain.exponentialRampToValueAtTime(.0001,now+i*.14+.16);o.start(now+i*.14);o.stop(now+i*.14+.17)})}catch(e){}}
+function log(kind,text){state.logs.push({kind,text,day:state.day});renderFeed()}
+function bump(p,n){if(p?.status==='playing')p.susp=clamp(p.susp+n,0,100)}
+function weighted(a,fn){const w=a.map(x=>Math.max(.1,fn(x))),sum=w.reduce((s,x)=>s+x,0);let r=Math.random()*sum;for(let i=0;i<a.length;i++){r-=w[i];if(r<=0)return a[i]}return a.at(-1)}
+function start(){state.stage='mission';newDay()}
+function newDay(){
+ if(checkEnd())return;state.stage='mission';state.shield=null;state.shieldAvailable=false;state.questions=0;state.asked=[];state.stance=null;state.nominee=null;state.notes=[];state.mission=missions[(state.day-1)%missions.length];selected=null;
+ const a=alive();a.forEach(p=>{p.loc=pick(rooms);p.claim=p.loc;p.susp=clamp(p.susp*.78+9+Math.random()*8,0,100)});
+ // A real trace always points to at least one traitor, but includes innocent witnesses.
+ const t=pick(traitors()),f=shuffle(faithful().filter(p=>p.name!=='Mackenzie')).slice(0,2);
+ state.trace=shuffle([t,...f]).map(p=>p.name);const room=pick(rooms);t.loc=room;t.claim=pick(rooms.filter(r=>r!==room));f.forEach(p=>{p.loc=room;p.claim=room});
+ // Other traitors can tell the truth or lie, so a contradiction is evidence but not definitive.
+ traitors().filter(x=>x!==t).forEach(p=>{if(Math.random()<.42)p.claim=pick(rooms.filter(r=>r!==p.loc))});
+ state.traceRoom=room;
+ state.clue='Simba found an unsigned note from a secret meeting. A lodge record puts '+state.trace.join(', ')+' near the '+room+' during that window. At least one of these people was involved.';
+ state.trace.forEach(n=>bump(by(n),7));state.missionResult=null;log('clue','Day '+state.day+': Simba opens the lodge. The group has a new mission.');render()
+}
+function chooseMission(i){if(state.stage!=='mission')return;const m=state.mission,correct=i===m.correct;state.missionResult=correct;state.pot+=correct?1000:250;state.shieldAvailable=correct;state.stage='mission-result';log(correct?'good':'warn',correct?'Mission passed. £1,000 added to the pot and a shield earned.':'Mission failed. Only £250 added to the pot; no shield.');beep(correct?'good':'click');render()}
+function investigation(){if(checkEnd())return;state.stage='investigate';selected=null;log('clue',state.clue);render()}
+function question(name,type){if(state.stage!=='investigate'||!player()||state.questions>=3)return;const p=by(name);if(!p||p.status!=='playing'||name==='Mackenzie'||state.asked.includes(name+type))return;
+ let answer;
+ if(type==='alibi'){answer='“I was in the '+p.claim+' when everyone was looking for me.”';if(state.trace.includes(name)&&p.claim!==state.traceRoom){answer+=' The lodge record conflicts with this answer.';bump(p,22)}else if(state.trace.includes(name)){answer+=' This matches the lodge record.';bump(p,-5)}}
+ else if(type==='suspect'){const a=alive().filter(x=>x!==p&&x.name!=='Mackenzie');const v=weighted(a,x=>p.role==='Traitor'?(x.role==='Faithful'?8:1):5+x.susp/15+(x.role==='Traitor'?2:0));answer='“Honestly, '+v.name+' is acting kinda weird. I would keep an eye on them.”';bump(v,10)}
+ else{const record=state.trace.includes(name);answer=record?'“Yeah I was near there, but that doesn’t mean I was involved.”':'“I wasn’t one of the people in that lodge record. I was in the '+p.claim+'.”';if(record&&p.claim!==state.traceRoom)bump(p,10)}
+ state.questions++;state.asked.push(name+type);state.notes.push({name,answer});log('clue',name+': '+answer);beep();render()
+}
+function enterDiscussion(){state.stage='discussion';selected=null;const a=alive(),talkers=shuffle(a.filter(p=>p.name!=='Mackenzie')).slice(0,Math.min(4,a.length-1));state.talk=[];
+ talkers.forEach(p=>{if(p.status!=='playing')return;const pool=a.filter(x=>x!==p);const suspect=weighted(pool,x=>(p.role==='Traitor'&&x.role==='Faithful'?2.8:1)*(8+x.susp/10));bump(suspect,7);const phrases=['“I swear '+suspect.name+' is being way too quiet.”','“Can we please actually look at '+suspect.name+' for once?”','“Something about '+suspect.name+' is not adding up.”','“I genuinely don’t know, but '+suspect.name+' is sus.”'];const line=pick(phrases);state.talk.push({name:p.name,line});log('clue',p.name+': '+line)});render()
+}
+function influence(type){if(state.stage!=='discussion'||!player())return;if(type!=='neutral'&&(!selected||by(selected)?.status!=='playing'||selected==='Mackenzie'))return;
+ if(type==='accuse'){bump(by(selected),32);state.nominee=selected;state.stance='accuse';bump(by('Mackenzie'),5);log('choice','Mackenzie puts '+selected+' under pressure.')}
+ else if(type==='defend'){bump(by(selected),-30);state.nominee=selected;state.stance='defend';log('choice','Mackenzie defends '+selected+'.')}
+ else{state.stance='neutral';log('choice','Mackenzie listens without influencing the group.')}
+ state.stage='vote';selected=null;render()
+}
+function vote(name=null){if(state.stage!=='vote')return;if(player()&&(!name||name==='Mackenzie'||by(name)?.status!=='playing'))return;
+ const a=alive(),ballots=[];
+ for(const voter of a){let victim;if(voter.name==='Mackenzie')victim=by(name);else{const pool=a.filter(x=>x!==voter);victim=weighted(pool,x=>{let v=2+x.susp*.45;if(voter.role==='Traitor')v*=x.role==='Faithful'?2.0:.30;else if(x.role==='Traitor')v*=1.15;if(state.stance==='accuse'&&x.name===state.nominee)v*=2.6;if(state.stance==='defend'&&x.name===state.nominee)v*=.45;if(x.name==='Mackenzie')v*=.45;return v})}if(victim)ballots.push({from:voter.name,to:victim.name})}
+ const counts=new Map();ballots.forEach(b=>counts.set(b.to,(counts.get(b.to)||0)+1));let ranked=[...counts].sort((x,y)=>y[1]-x[1]);const max=ranked[0][1],ties=ranked.filter(x=>x[1]===max).map(x=>x[0]);let target;
+ if(ties.length>1){const favored=name&&ties.includes(name)?name:null;target=favored||pick(ties);log('warn','The vote is tied. '+(favored?'Mackenzie’s ballot breaks the tie.':'Simba draws a name from the tied contestants.'))}else target=ranked[0][0];
+ const p=by(target);state.ballots=ballots;state.tally=ranked;state.banished=p.name;p.status='banished';p.revealed=true;state.stage='banish-result';log('out',p.name+' is banished. They were a '+p.role+'.');beep('out');render()
+}
+function enterNight(){if(checkEnd())return;state.stage='night';selected=null;render()}
+function night(protect=null){if(state.stage!=='night')return;if(protect&&(!state.shieldAvailable||by(protect)?.status!=='playing'))return;state.shield=protect;
+ const candidates=faithful();if(!candidates.length){checkEnd();return}const victim=weighted(candidates,p=>{let v=10+(100-p.susp)*.2;if(p.name==='Mackenzie')v*=state.day<=2?.25:.8;return v});state.nightVictim=victim.name;state.nightSaved=victim.name===protect;state.stage='night-result';if(state.nightSaved){state.shield=null;log('good','The traitors tried to eliminate '+victim.name+', but the shield saved them.')}else{victim.status='night';victim.revealed=true;log('out',victim.name+' has been eliminated overnight. They were a Faithful.');beep('out')}render()
+}
+function nextDay(){if(checkEnd())return;state.day++;newDay()}
+function checkEnd(){if(state.finished)return true;const t=traitors().length,f=faithful().length;if(t===0||t>=f){state.finished=true;state.winner=t===0?'Faithfuls':'Traitors';state.stage='ended';log(t===0?'good':'out',state.winner+' win the game.');render();return true}return false}
+function chooseName(n){selected=n;render()}
+function renderFeed(){$('logCount').textContent=state.logs.length+' events';$('feed').innerHTML=state.logs.length?state.logs.slice().reverse().map(x=>'<div class="entry '+x.kind+'"><span class="mark">'+({clue:'?',good:'✓',out:'×',warn:'!',choice:'◆'}[x.kind]||'•')+'</span><div><small>Day '+x.day+'</small><p>'+esc(x.text)+'</p></div></div>').join(''):'<p class="muted" style="padding:14px">Simba is waiting for the contestants.</p>'}
+function namesUI(list){return '<div class="choice-list">'+list.map(p=>'<button class="'+(selected===p.name?'selected':'')+'" data-name="'+esc(p.name)+'">'+esc(p.name)+'</button>').join('')+'</div>'}
+function phaseUI(){const phases=[['mission','Mission'],['investigate','Investigation'],['discussion','Roundtable'],['vote','Vote'],['night','Night']];const current=state.stage.replace('-result','').replace('banish','vote');return '<div class="phase">'+phases.map(([id,label])=>'<span class="'+(id===current?'now':'')+'">'+label+'</span>').join('')+'</div>'}
+function render(){
+ document.body.dataset.stage=state.stage;
+ $('day').textContent=state.day;$('remaining').textContent=alive().length;$('traitors').textContent=traitors().length;$('pot').textContent='£'+state.pot.toLocaleString('en-GB');$('castCount').textContent=alive().length+' / 13 remaining';$('cast').innerHTML=state.people.map(p=>'<div class="person '+(p.name==='Mackenzie'?'you ':'')+(p.status!=='playing'?'out':'')+'"><span class="avatar">'+(p.status!=='playing'?'×':esc(initials(p.name)))+'</span><div class="info"><b>'+esc(p.name)+'</b><small>'+esc(p.status==='playing'?(p.name==='Mackenzie'?'You · Faithful':'In the game'):p.status==='banished'?'Banished · '+p.role:'Eliminated · Faithful')+'</small>'+(p.status==='playing'&&p.name!=='Mackenzie'&&state.stage!=='intro'?'<div class="progress" title="Public suspicion"><i style="width:'+p.susp+'%"></i></div>':'')+'</div></div>').join('');
+ renderFeed();$('heroPhase').textContent=state.stage==='intro'?'The winter lodge':'Day '+state.day+' · '+(state.finished?'The verdict':state.stage==='night'||state.stage==='night-result'?'Nightfall':'Simba’s lodge');$('heroTitle').textContent=state.finished?state.winner+' win!':state.stage==='intro'?'Simba has a secret.':player()?'Your role: Faithful':'You are now a spectator';$('heroText').textContent=state.finished?'All roles have been revealed.':state.stage==='intro'?'Some members of the GC are secretly working against the others. Play as a faithful, uncover their lies, and vote them out before they take the prize.':player()?'Find the remaining traitors before they outnumber the faithfuls.':'You have been eliminated. Watch the remaining GC finish the game.';$('status').textContent=state.stage==='intro'?'Not started':state.finished?'Game complete':player()?'Your move':'Spectator';const m=$('main');
+ const b=(id,label,cl='primary')=>'<button id="'+id+'" class="'+cl+'">'+label+'</button>';
+ if(state.stage==='intro'){$('panelTitle').textContent='Your secret role';m.innerHTML='<div class="kicker">Private information</div><div class="reveal faithful"><div class="role">Faithful</div><h2>Mackenzie</h2><p>Three of your friends are traitors. You are not one of them.</p></div><p>Complete a mission, question up to three people, influence the roundtable and cast your vote. At night the traitors remove one faithful. If the traitors are all caught, the faithfuls win; if they reach equal numbers, the traitors win.</p><div class="quote">Simba: “good luck mackenzie 🐩”</div>'+b('start','Enter the lodge');$('start').onclick=start;return}
+ if(state.finished){$('panelTitle').textContent='Final verdict';m.innerHTML='<div class="reveal '+(state.winner==='Faithfuls'?'faithful':'')+'"><div class="role">'+state.winner+' win</div><h2>'+(!player()?'The game is over':state.winner==='Faithfuls'?'You caught them!':'You were betrayed')+'</h2><p>Final fictional prize pot: £'+state.pot.toLocaleString('en-GB')+'</p></div><h3>The real traitors</h3><div class="notice bad">'+names.filter(n=>hidden.has(n)).map(esc).join(' · ')+'</div><h3>Remaining contestants</h3><div class="notice">'+alive().map(p=>esc(p.name)+' — '+p.role).join('<br>')+'</div>'+b('again','Play again');$('again').onclick=init;return}
+ const phases=phaseUI();
+ if(state.stage==='mission'){$('panelTitle').textContent='Mission';const q=state.mission;m.innerHTML=phases+'<div class="kicker">Win £1,000 and a shield</div><h2>'+esc(q.title)+'</h2><p>'+esc(q.text)+'</p><div class="mission-code">'+esc(q.code)+'</div><div class="choices">'+q.options.map((o,i)=>'<button data-answer="'+i+'">'+esc(o)+'</button>').join('')+'</div>'+(player()?'':'<div class="smallline">Spectator: let the GC attempt the mission.</div>')+(player()?'':b('autoMission','Let the group decide'));document.querySelectorAll('[data-answer]').forEach(x=>{x.disabled=!player();x.onclick=()=>chooseMission(+x.dataset.answer)});if(!player())$('autoMission').onclick=()=>chooseMission(Math.random()<.65?q.correct:Math.floor(Math.random()*q.options.length));return}
+ if(state.stage==='mission-result'){$('panelTitle').textContent='Mission result';m.innerHTML=phases+'<div class="reveal '+(state.missionResult?'faithful':'')+'"><div class="role">'+(state.missionResult?'Mission passed':'Mission failed')+'</div><h2>'+ (state.missionResult?'+£1,000':'+£250')+'</h2><p>'+ (state.shieldAvailable?'You earned a shield for tonight.':'No shield for this round.')+'</p></div><div class="notice '+(state.missionResult?'good':'bad')+'">'+(state.missionResult?'Yuh huh, slayyy.':'Naurrrr, the answer was '+esc(state.mission.options[state.mission.correct])+'.')+'</div>'+b('next','Investigate the group');$('next').onclick=investigation;return}
+ if(state.stage==='investigate'){$('panelTitle').textContent='Investigation';m.innerHTML=phases+'<h2>Who is lying?</h2><div class="clue"><strong>Simba’s evidence</strong>'+esc(state.clue)+'</div><p class="smallline">'+(player()?state.questions+'/3 questions used. Compare claims with the lodge record.':'You can watch the discussion, but cannot question contestants.')+'</p>'+(player()?namesUI(alive().filter(p=>p.name!=='Mackenzie')):'')+(player()&&selected?'<h3>Question '+esc(selected)+'</h3><div class="choices">'+[['alibi','Where were you?'],['suspect','Who do you suspect?'],['record','Explain the lodge record']].map(([id,label])=>'<button data-question="'+id+'" '+(state.questions>=3||state.asked.includes(selected+id)?'disabled':'')+'>'+label+'</button>').join('')+'</div>':'')+state.notes.map(n=>'<div class="statement"><b>'+esc(n.name)+'</b><br>'+esc(n.answer)+'</div>').join('')+b('discuss','Go to the roundtable');document.querySelectorAll('[data-name]').forEach(x=>x.onclick=()=>chooseName(x.dataset.name));document.querySelectorAll('[data-question]').forEach(x=>x.onclick=()=>question(selected,x.dataset.question));$('discuss').onclick=enterDiscussion;return}
+ if(state.stage==='discussion'){$('panelTitle').textContent='Roundtable';m.innerHTML=phases+'<h2>The accusations begin</h2>'+state.talk.map(x=>'<div class="statement"><b>'+esc(x.name)+'</b><br>'+esc(x.line)+'</div>').join('')+(player()?'<p class="smallline">Choose someone to accuse or defend before the vote.</p>'+namesUI(alive().filter(p=>p.name!=='Mackenzie'))+'<div class="actions"><button id="accuse" '+(!selected?'disabled':'')+'>Accuse</button><button id="defend" '+(!selected?'disabled':'')+'>Defend</button><button id="neutral">Stay neutral</button></div>':b('observe','Watch the vote'));document.querySelectorAll('[data-name]').forEach(x=>x.onclick=()=>chooseName(x.dataset.name));if(player()){$('accuse').onclick=()=>influence('accuse');$('defend').onclick=()=>influence('defend');$('neutral').onclick=()=>influence('neutral')}else $('observe').onclick=()=>{state.stage='vote';render()};return}
+ if(state.stage==='vote'){$('panelTitle').textContent='Banishment vote';m.innerHTML=phases+'<h2>Who are you voting out?</h2><p>'+ (player()?'Your vote is one of '+alive().length+'. If the group banishes a traitor, their role will be revealed.':'The remaining contestants will cast their votes.')+'</p>'+(player()?namesUI(alive().filter(p=>p.name!=='Mackenzie')):'')+'<button id="castVote" class="primary" '+(player()&&!selected?'disabled':'')+'>'+ (player()?'Cast vote':'Reveal the vote')+'</button>';document.querySelectorAll('[data-name]').forEach(x=>x.onclick=()=>chooseName(x.dataset.name));$('castVote').onclick=()=>vote(selected);return}
+ if(state.stage==='banish-result'){$('panelTitle').textContent='Banishment result';const p=by(state.banished),max=state.tally[0][1];m.innerHTML=phases+'<div class="reveal '+(p.role==='Faithful'?'faithful':'')+'"><div class="kicker">Banished</div><h2>'+esc(p.name)+'</h2><div class="role">'+p.role+'</div><p>'+ (p.name==='Mackenzie'?'You have been banished. Continue as a spectator.':p.role==='Traitor'?'The GC has caught one of the traitors.':'The GC has lost a faithful.')+'</p></div><div class="tally">'+state.tally.map(([n,v])=>'<div class="tally-row"><span>'+esc(n)+'</span><div class="bar"><i style="width:'+v/max*100+'%"></i></div><b>'+v+'</b></div>').join('')+'</div><details><summary>See everyone’s votes</summary><div class="votes">'+state.ballots.map(x=>'<div class="vote">'+esc(x.from)+' → '+esc(x.to)+'</div>').join('')+'</div></details><div class="actions">'+b('next','Continue')+'</div>';$('next').onclick=enterNight;return}
+ if(state.stage==='night'){$('panelTitle').textContent='Nightfall';m.innerHTML=phases+'<h2>The traitors meet.</h2><p>One faithful will be targeted overnight.</p>'+(state.shieldAvailable&&player()?'<div class="notice good">You have a shield. Give it to any remaining contestant, including yourself.</div>'+namesUI(alive()):state.shieldAvailable?'<div class="notice">The GC earned a shield. A random remaining contestant will receive it.</div>':'<div class="notice bad">The mission did not earn a shield.</div>')+'<button id="night" class="primary" '+(state.shieldAvailable&&player()&&!selected?'disabled':'')+'>Continue into the night</button>';document.querySelectorAll('[data-name]').forEach(x=>x.onclick=()=>chooseName(x.dataset.name));$('night').onclick=()=>night(state.shieldAvailable?(player()?selected:pick(alive()).name):null);return}
+ if(state.stage==='night-result'){$('panelTitle').textContent='Morning announcement';m.innerHTML=phases+'<div class="reveal '+(state.nightSaved?'faithful':'')+'"><div class="kicker">'+(state.nightSaved?'Shield successful':'Eliminated overnight')+'</div><h2>'+esc(state.nightVictim)+'</h2><div class="role">'+(state.nightSaved?'Safe':'Faithful')+'</div><p>'+(state.nightSaved?'The shield prevented the elimination.':state.nightVictim==='Mackenzie'?'You have been eliminated. Watch the rest as a spectator.':'They are no longer in the game.')+'</p></div>'+b('next','Continue');$('next').onclick=nextDay;return}
+}
+function init(){selected=null;state={day:1,stage:'intro',pot:0,finished:false,people:names.map(n=>({name:n,role:hidden.has(n)?'Traitor':'Faithful',status:'playing',revealed:false,susp:20+Math.random()*30})),logs:[]};render()}
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'🔊 Sound':'🔇 Sound';beep()};$('restart').onclick=()=>{if(state.stage==='intro'||confirm('Restart the game?'))init()};
+for(let i=0;i<28;i++){const x=document.createElement('i');x.style.left=Math.random()*100+'%';x.style.width=x.style.height=(1+Math.random()*2)+'px';x.style.animationDuration=(7+Math.random()*12)+'s';x.style.animationDelay=-Math.random()*16+'s';$('snow').append(x)}init();
+</script></body></html>
